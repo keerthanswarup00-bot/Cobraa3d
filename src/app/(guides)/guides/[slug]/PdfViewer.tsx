@@ -19,11 +19,12 @@ export type PdfViewerProps = {
   downloadURL: string
   title: string
   whatsappURL: string | null
+  supportEmail?: string
 }
 
 type Page = { page: PDFPageProxy; width: number; height: number }
 
-export default function PdfViewer({ url, downloadURL, title, whatsappURL }: PdfViewerProps) {
+export default function PdfViewer({ url, downloadURL, title, whatsappURL, supportEmail }: PdfViewerProps) {
   const [pages, setPages] = useState<Page[]>([])
   const [pdf, setPdf] = useState<PDFDocumentProxy>()
   const [firstPageReady, setFirstPageReady] = useState(false)
@@ -272,12 +273,16 @@ export default function PdfViewer({ url, downloadURL, title, whatsappURL }: PdfV
           </div>
         )}
       </div>
-      {whatsappURL && (
+      {(whatsappURL || supportEmail) && (
         <footer className="guide-footer">
           Need help?{' '}
-          <a href={whatsappURL} target="_blank" rel="noreferrer">
-            Message us on WhatsApp
-          </a>
+          {whatsappURL && (
+            <a href={whatsappURL} target="_blank" rel="noreferrer">
+              Message us on WhatsApp
+            </a>
+          )}
+          {whatsappURL && supportEmail && ' · '}
+          {supportEmail && <a href={`mailto:${supportEmail}`}>{supportEmail}</a>}
         </footer>
       )}
     </main>

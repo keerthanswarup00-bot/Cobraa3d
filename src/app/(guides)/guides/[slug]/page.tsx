@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { guideClient, guidePublicCredentials } from '@/lib/guide-storage'
 import { GUIDE_BUCKET, type Guide } from '@/lib/guides'
-import { buildGeneralMessage, buildWhatsAppUrl } from '@/lib/shared'
+import { buildWhatsAppUrl } from '@/lib/shared'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import PdfViewerLoader from './PdfViewerLoader'
 
@@ -43,7 +43,7 @@ export default async function GuidePage({ params }: Props) {
   const settings = await getSiteSettings(0)
   const whatsappURL = buildWhatsAppUrl({
     number: settings.whatsappNumber,
-    message: buildGeneralMessage(settings.brandName),
+    message: `Hi, I need help with the assembly guide for ${guide.title}.`,
   })
-  return <PdfViewerLoader key={guide.url} {...guide} whatsappURL={whatsappURL} />
+  return <PdfViewerLoader key={guide.url} {...guide} whatsappURL={whatsappURL} supportEmail={settings.supportEmail?.trim()} />
 }

@@ -12,6 +12,8 @@ import * as migration_20261024_190000_clean_product_message_template from './202
 import * as migration_20261029_000000_shipping_fields from './20261029_000000_shipping_fields'
 import * as migration_20261029_000001_products_extra_arrays from './20261029_000001_products_extra_arrays'
 import * as migration_20261029_000002_products_missing_columns from './20261029_000002_products_missing_columns'
+import * as migration_20261128_000000_contact_emails from './20261128_000000_contact_emails'
+import * as migration_20261128_010000_business_phone from './20261128_010000_business_phone'
 
 export const migrations = [
   {
@@ -83,5 +85,15 @@ export const migrations = [
     up: migration_20261029_000002_products_missing_columns.up,
     down: migration_20261029_000002_products_missing_columns.down,
     name: '20261029_000002_products_missing_columns'
+  },
+  {
+    up: migration_20261128_000000_contact_emails.up,
+    down: migration_20261128_000000_contact_emails.down,
+    name: '20261128_000000_contact_emails'
+  },
+  {
+    up: migration_20261128_010000_business_phone.up,
+    down: migration_20261128_010000_business_phone.down,
+    name: '20261128_010000_business_phone'
   },
 ];

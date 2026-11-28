@@ -1637,6 +1637,10 @@ export interface SiteSetting {
   whatsappNumber?: string | null;
   phone?: string | null;
   email?: string | null;
+  /**
+   * Shown on the studio page and in the assembly guide help footer.
+   */
+  supportEmail?: string | null;
   instagram?: string | null;
   socialLinks?:
     | {
@@ -1847,6 +1851,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   whatsappNumber?: T;
   phone?: T;
   email?: T;
+  supportEmail?: T;
   instagram?: T;
   socialLinks?:
     | T

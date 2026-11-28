@@ -1,9 +1,13 @@
-import type { GlobalConfig } from 'payload'
+import type { FieldHook, GlobalConfig } from 'payload'
+import { businessContact } from '../lib/business-contact'
 import { isAdmin } from '../access/roles'
 import { revalidateSiteGlobal } from '../hooks/revalidateSite'
 import { DEFAULT_PRODUCT_MESSAGE_TEMPLATE } from '../lib/shared'
 
 const toggle = (name: string, description: string, defaultValue = true) => ({ name, type: 'checkbox' as const, defaultValue, admin: { description } })
+
+// Existing SQLite settings can have empty contact fields even after schema sync.
+const contactDefault = (fallback: string): FieldHook => ({ value }) => value?.trim() || fallback
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings', access: { read: () => true, update: isAdmin }, hooks: { afterChange: [revalidateSiteGlobal] },
@@ -63,8 +67,17 @@ export const SiteSettings: GlobalConfig = {
       ] },
     ] },
     { label: 'Contact and Social', fields: [
-    { name: 'whatsappNumber', type: 'text', defaultValue: '917019433035', validate: (value: unknown) => value == null || value === '' || /^\d{8,15}$/.test(String(value)) || 'Enter digits only, including country code.' },
-      { name: 'phone', type: 'text' }, { name: 'email', type: 'email' }, { name: 'instagram', type: 'text' },
+      {
+        name: 'whatsappNumber',
+        type: 'text',
+        defaultValue: businessContact.whatsappNumber,
+        hooks: { afterRead: [contactDefault(businessContact.whatsappNumber)] },
+        validate: (value: unknown) => value == null || value === '' || /^\d{8,15}$/.test(String(value)) || 'Enter digits only, including country code.',
+      },
+      { name: 'phone', type: 'text', defaultValue: businessContact.phone, hooks: { afterRead: [contactDefault(businessContact.phone)] } },
+      { name: 'email', type: 'email', label: 'General enquiries email', defaultValue: businessContact.generalEmail, hooks: { afterRead: [contactDefault(businessContact.generalEmail)] } },
+      { name: 'supportEmail', type: 'email', defaultValue: businessContact.supportEmail, hooks: { afterRead: [contactDefault(businessContact.supportEmail)] }, admin: { description: 'Shown on the studio page and in the assembly guide help footer.' } },
+      { name: 'instagram', type: 'text' },
       { name: 'socialLinks', type: 'array', fields: [{ name: 'label', type: 'text', required: true }, { name: 'url', type: 'text', required: true }, { name: 'icon', type: 'text' }] },
       { name: 'linkTests', type: 'ui', admin: { components: { Field: '@/components/SettingsLinkTests#SettingsLinkTests' } } },
     ] },
@@ -101,8 +114,8 @@ export const SiteSettings: GlobalConfig = {
       toggle('calmMode', 'Turn off all non-essential motion.', false),
       ] },
       { name: 'vcard', type: 'group', fields: [
-      { name: 'displayName', type: 'text' }, { name: 'organisation', type: 'text' }, { name: 'phone', type: 'text' },
-      { name: 'email', type: 'email' }, { name: 'website', type: 'text' }, { name: 'photo', type: 'upload', relationTo: 'media' }, { name: 'note', type: 'textarea' },
+      { name: 'displayName', type: 'text' }, { name: 'organisation', type: 'text' }, { name: 'phone', type: 'text', defaultValue: businessContact.phone, hooks: { afterRead: [contactDefault(businessContact.phone)] } },
+      { name: 'email', type: 'email', defaultValue: businessContact.generalEmail, hooks: { afterRead: [contactDefault(businessContact.generalEmail)] } }, { name: 'website', type: 'text' }, { name: 'photo', type: 'upload', relationTo: 'media' }, { name: 'note', type: 'textarea' },
       ] },
       { name: 'nameplate', type: 'group', fields: [
       { name: 'allowedFonts', type: 'array', defaultValue: [{ font: 'Sans' }, { font: 'Serif' }], fields: [{ name: 'font', type: 'text', required: true }] },

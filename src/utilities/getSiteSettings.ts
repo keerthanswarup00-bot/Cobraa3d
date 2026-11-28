@@ -17,8 +17,9 @@ async function getGlobal<T extends Global>(slug: T, depth = 0): Promise<DataFrom
   return global
 }
 
+// The previous cache entries can outlive a deployment and omit the new contact fields.
 export const getCachedGlobal = <T extends Global>(slug: T, depth = 0) =>
-  unstable_cache(async () => getGlobal<T>(slug, depth), [slug, String(depth)], {
+  unstable_cache(async () => getGlobal<T>(slug, depth), ['site-settings-contact-v2', slug, String(depth)], {
     tags: ['site-settings', 'global_site-settings', 'site-content'],
   })
 

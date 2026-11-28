@@ -45,8 +45,6 @@ export default async function RootLayout({ children, modal }: { children: React.
     <head>
       <script dangerouslySetInnerHTML={{ __html: productArrivalScript }} />
       <script dangerouslySetInnerHTML={{ __html: catalogRestoreScript }} />
-      <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
-      <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
     </head>
     <body>
       <AccentScript />
@@ -69,9 +67,13 @@ export async function generateMetadata(): Promise<Metadata> {
   // Pages that set their own openGraph (home, products) replace this; every other page inherits a proper preview.
   return {
     metadataBase: new URL(getServerSideURL()),
-    title: settings.brandName,
+    icons: {
+      icon: { url: '/favicon.png', sizes: '96x96', type: 'image/png' },
+      apple: { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    },
+    title: brand,
     description,
-    openGraph: { type: 'website', siteName: brand, title: settings.brandName, description, images: [image] },
-    twitter: { card: 'summary_large_image', title: settings.brandName, description, images: [image.url] },
+    openGraph: { type: 'website', siteName: brand, title: brand, description, images: [image] },
+    twitter: { card: 'summary_large_image', title: brand, description, images: [image.url] },
   }
 }

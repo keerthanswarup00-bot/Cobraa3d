@@ -84,7 +84,6 @@ body:has(.home-rework) .connect-nav.is-scrolled { min-height: 64px; border-botto
 .home-footer { width: min(100%, 1180px); padding: 22px 0 max(18px, env(safe-area-inset-bottom)); margin-inline: auto; border-top: 1px solid var(--home-line); }
 .home-footer-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 18px; }
 .home-footer-brand { color: var(--home-text); font: 700 20px var(--font-bricolage), sans-serif; letter-spacing: -.03em; text-decoration: none; }
-.home-footer-brand i { color: #ff7040; font-style: normal; }
 .home-footer-top nav { display: flex; flex-wrap: wrap; gap: 18px; }
 .home-footer-top nav a, .home-footer-top > a:last-child { color: var(--home-muted); font-size: 12px; text-decoration: none; }
 .home-footer-top > a:last-child { display: inline-flex; align-items: center; gap: 7px; color: var(--home-text); }

@@ -66,6 +66,10 @@ ALLOW_DEMO_SEED=true pnpm seed
 
 Use a local SQLite database (`DATABASE_URL=file:./cobraa3d.db`) for the seed. Records carry `isDemo: true`; they have no price or confirmed availability and use distinct temporary SVG illustrations. The listing/detail UI marks them as temporary, and public production reads exclude them. The seed refuses to overwrite a non-demo product whose slug matches one of these demos. Replace or delete only records with `isDemo` checked before launch. The seed also removes the six exact `SAMPLE Product NN — replace before launch` and `SAMPLE Category NN — replace before launch` records made by the previous local sample script; it does not touch other products or categories.
 
+## Public contact details
+
+In Payload Site Settings → Contact and Social, the business phone is `+91 70194 33035` and the WhatsApp number is `917019433035`. Use `hello@cobraa3d.com` for general enquiries and `support@cobraa3d.com` for product assistance and assembly guide help. The home page business metadata includes the business phone and both email addresses. The contact card phone and email are under Experience → vCard. The Postgres migrations update existing Site Settings. Blank contact fields use the official defaults, including on SQLite.
+
 ## Assembly guides
 
 Run `supabase/migrations/20261127000000_assembly_guides.sql` in the target project's Supabase SQL Editor. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to that project's API URL and anon key. Set `SUPABASE_SERVICE_ROLE_KEY` in the server environment only. Use these settings in both local development and Vercel for environments that need Guides. Set `NEXT_PUBLIC_SITE_URL` to the same origin as the Payload admin so its existing CSRF allowlist accepts guide actions. Use a separate Supabase project for testing if you need to keep test uploads separate from live guides.

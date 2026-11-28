@@ -1,3 +1,4 @@
+import { businessTelephone } from '@/lib/business-contact'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -18,14 +19,16 @@ import { DEFAULT_SHARE_IMAGE_PATH } from '@/lib/siteMeta'
 import type { Product } from '@/payload-types'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = 'Cobraa 3D | 3D Printing & Gifts in Hoskote, Bengaluru'
+  const settings = await getSiteSettings(1)
+  const brand = settings.brandName || 'Cobraa 3D'
+  const title = `${brand} | 3D Printing & Gifts in Hoskote, Bengaluru`
   const description = '3D printing studio in Hoskote, Bengaluru. Custom 3D prints, 3D printed lamps, idols and gifts, made to order. Order on WhatsApp with delivery across India.'
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: '/' },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
-    openGraph: { type: 'website', siteName: 'Cobraa 3D', locale: 'en_IN', title, description, url: '/', images: [{ url: DEFAULT_SHARE_IMAGE_PATH, width: 1200, height: 630, type: 'image/jpeg', alt: '3D printed lamps, idols and figurines by Cobraa 3D, Hoskote, Bengaluru' }] },
+    openGraph: { type: 'website', siteName: brand, locale: 'en_IN', title, description, url: '/', images: [{ url: DEFAULT_SHARE_IMAGE_PATH, width: 1200, height: 630, type: 'image/jpeg', alt: '3D printed lamps, idols and figurines by Cobraa 3D, Hoskote, Bengaluru' }] },
     twitter: { card: 'summary_large_image', title, description, images: [DEFAULT_SHARE_IMAGE_PATH] },
   }
 }
@@ -151,8 +154,8 @@ export default async function HomePage() {
   const lightingProducts = lightingCategory ? productGroups.get(lightingCategory.slug) || [] : []
   const otherProducts = otherCategory ? productGroups.get(otherCategory.slug) || [] : []
   const heroProduct = featured[0] || allProducts[0]
-  const heroHeadline = '3D Printing Studio in Hoskote, Bengaluru'
-  const heroDescription = 'Custom 3D prints, lamps, idols and gifts, made to order.'
+  const brand = settings.brandName || 'Cobraa 3D'
+  const heroDescription = '3D printing studio in Hoskote, Bengaluru. Custom 3D prints, lamps, idols and gifts, made to order.'
   const whatsAppURL = buildWhatsAppUrl({ number: settings.whatsappNumber, message: 'Hi Cobraa 3D, I would like to ask about your products.' })
   const instagram = settings.instagram?.trim()
     ? (/^https?:\/\//i.test(settings.instagram) ? settings.instagram : `https://instagram.com/${settings.instagram.replace(/^@/, '')}`)
@@ -162,16 +165,19 @@ export default async function HomePage() {
     ...(settings.socialLinks || []).filter((link) => link?.url).map((link) => ({ label: link.label || 'Social', url: link.url! })),
   ].filter((link, index, links) => links.findIndex((candidate) => candidate.url === link.url) === index)
 
+  const phone = settings.phone || settings.whatsappNumber
+  const telephone = businessTelephone(phone)
   const localBusiness = {
-    '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': `${siteURL}/#business`, name: settings.brandName || 'Cobraa 3D',
+    '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': `${siteURL}/#business`, name: brand,
     description: '3D printing studio in Hoskote, Bengaluru making custom 3D prints, 3D printed lamps, idols, figurines and gifts.',
-    url: `${siteURL}/`, image: `${siteURL}${DEFAULT_SHARE_IMAGE_PATH}`, ...(settings.phone || settings.whatsappNumber ? { telephone: `+${String(settings.phone || settings.whatsappNumber).replace(/\D/g, '')}` } : {}),
+    url: `${siteURL}/`, image: `${siteURL}${DEFAULT_SHARE_IMAGE_PATH}`, ...(telephone ? { telephone } : {}),
     ...(settings.email ? { email: settings.email } : {}),
+    ...(settings.supportEmail ? { contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: settings.supportEmail } } : {}),
     ...(settings.showFullAddress && settings.address ? { address: { '@type': 'PostalAddress', streetAddress: settings.address, addressLocality: 'Hoskote', addressRegion: 'Karnataka', ...(settings.address.match(/\b\d{6}\b/) ? { postalCode: settings.address.match(/\b\d{6}\b/)![0] } : {}), addressCountry: 'IN' } } : {}),
     areaServed: [{ '@type': 'City', name: 'Bengaluru' }, { '@type': 'City', name: 'Hoskote' }, { '@type': 'Country', name: 'India' }],
     ...(settings.mapsUrl || instagram || settings.socialLinks?.length ? { sameAs: [settings.mapsUrl, instagram, ...(settings.socialLinks || []).map((item) => item.url)].filter(Boolean) } : {}),
   }
-  const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: settings.brandName || 'Cobraa 3D', alternateName: ['Cobraa3D', 'Cobraa 3D Hoskote'], url: `${siteURL}/` }
+  const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: brand, url: `${siteURL}/` }
 
   return <main className="studio-home home-rework" id="top">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness).replace(/</g, '\\u003c') }} />
@@ -179,9 +185,9 @@ export default async function HomePage() {
     <section className="home-hero" aria-labelledby="home-title">
       <div className="home-hero-copy">
         <p className="home-eyebrow"><MapPin size={14} aria-hidden="true" /> Hoskote, Bengaluru</p>
-        <h1 id="home-title">{heroHeadline}</h1>
+        <h1 id="home-title">{brand}</h1>
         <p className="home-hero-description">{heroDescription}</p>
-        <p className="home-service-link"><Link href="/3d-printing-bengaluru-hoskote">Custom 3D printing in Hoskote and Bengaluru</Link></p>
+        <p className="home-service-link"><Link href="/location">3D printing in Hoskote</Link></p>
         <div className="home-hero-actions">
           <Link className="home-button home-button-primary" href="/products">{settings.hero?.primaryCtaLabel || 'Browse products'} <ArrowRight size={17} /></Link>
           {whatsAppURL && <a className="home-button home-button-secondary" href={whatsAppURL} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} /> Chat on WhatsApp</a>}
@@ -223,10 +229,10 @@ export default async function HomePage() {
     </section>
 
     <footer className="home-footer">
-      <div className="home-footer-top"><Link href="/" className="home-footer-brand">Cobraa<i>.</i>3D</Link><nav aria-label="Footer navigation"><Link href="/products">Products</Link><Link href="/location">About the studio</Link>{settings.mapsUrl && <a href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">Directions</a>}{footerSocialLinks.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}<Link href="/contact">Contact</Link><Link href="/refund-and-cancellation-policy">Refund &amp; Cancellation</Link><Link href="/shipping-and-delivery-policy">Shipping &amp; Delivery</Link><Link href="/product-safety-and-care">Product Safety</Link><Link href="/custom-orders">Custom Orders</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>{whatsAppURL && <a href={whatsAppURL} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowRight size={15} /></a>}</div>
-      <div className="home-footer-bottom"><span>© {new Date().getFullYear()} {settings.brandName || 'Cobraa 3D'}</span><span>Hoskote, Bengaluru</span><Link href="#top">Back to top ↑</Link></div>
+      <div className="home-footer-top"><Link href="/" className="home-footer-brand">{brand}</Link><nav aria-label="Footer navigation"><Link href="/products">Products</Link><Link href="/location">About the studio</Link>{settings.mapsUrl && <a href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">Directions</a>}{footerSocialLinks.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}<Link href="/contact">Contact</Link><Link href="/refund-and-cancellation-policy">Refund &amp; Cancellation</Link><Link href="/shipping-and-delivery-policy">Shipping &amp; Delivery</Link><Link href="/product-safety-and-care">Product Safety</Link><Link href="/custom-orders">Custom Orders</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>{whatsAppURL && <a href={whatsAppURL} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowRight size={15} /></a>}</div>
+      <div className="home-footer-bottom"><span>© {new Date().getFullYear()} {brand}</span><span>Hoskote, Bengaluru</span><Link href="#top">Back to top ↑</Link></div>
       <div className="home-footer-contact">
-        {(settings.phone || settings.whatsappNumber) && <a href={`tel:+${String(settings.phone || settings.whatsappNumber).replace(/\D/g, '')}`}>+{String(settings.phone || settings.whatsappNumber).replace(/\D/g, '')}</a>}
+        {telephone && <a href={`tel:${telephone}`}>{phone}</a>}
         {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
         {settings.showFullAddress && settings.address && <address>{settings.address}</address>}
         {settings.openingHours && <span>{settings.openingHours}</span>}
