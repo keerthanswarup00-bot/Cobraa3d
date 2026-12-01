@@ -139,7 +139,7 @@ test('password mode protects the app and distinguishes administrator and editor 
   const db=localDatabase()
   const password='test-password-with-at-least-24-characters'
   const env={DB:db,AUTH_MODE:'password',PASSWORD_USERS:JSON.stringify([
-    {username:'owner',password,role:'admin'},
+    {username:'shop owner',password,role:'admin'},
     {username:'staff',password,role:'editor'},
   ]),ASSETS:{fetch:async()=>new Response('Quick')}}
   const request=(path:string,username?:string,pass=password)=>handle(appRequest(host+path,{
@@ -148,10 +148,10 @@ test('password mode protects the app and distinguishes administrator and editor 
   const signedOut=await request('/quick')
   assert.equal(signedOut.status,401)
   assert.match(signedOut.headers.get('WWW-Authenticate')??'',/^Basic /)
-  assert.equal((await request('/quick','owner','wrong')).status,401)
-  assert.equal((await request('/quick','owner')).status,200)
+  assert.equal((await request('/quick','shop owner','wrong')).status,401)
+  assert.equal((await request('/quick','shop owner')).status,200)
   assert.equal((await request('/api/settings')).status,401)
   assert.equal((await request('/api/backup','staff')).status,403)
-  assert.equal((await request('/api/backup','owner')).status,200)
+  assert.equal((await request('/api/backup','shop owner')).status,200)
   assert.equal((await handle(appRequest(host+'/quick'),{...env,PASSWORD_USERS:undefined})).status,503)
 })
