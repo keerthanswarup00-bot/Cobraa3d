@@ -16,7 +16,7 @@ const includes = (list: string | undefined, email: string) =>
   list?.split(',').some(value => value.trim().toLowerCase() === email)
 
 const passwordUsers = z.array(z.object({
-  username: z.string().regex(/^[a-zA-Z0-9_.-]{1,64}$/),
+  username: z.string().max(64).regex(/^[a-zA-Z0-9_.-]+(?: [a-zA-Z0-9_.-]+)*$/),
   password: z.string().min(24).max(256),
   role: z.enum(['admin','editor']),
 })).min(1).max(25).refine(users=>
@@ -53,7 +53,7 @@ async function authenticatePassword(request:Request, secret:string|undefined):Pr
   let difference=0
   for(let i=0;i<left.length;i++) difference|=left[i]^right[i]
   if(!user||difference!==0) throw new HttpError(401,'Enter your username and password.')
-  return {email:user.username+'@password.cobraa3d.com',role:user.role}
+  return {email:user.username.replaceAll(' ','+')+'@password.cobraa3d.com',role:user.role}
 }
 
 export async function authenticate(request: Request, env: AccessEnv): Promise<Actor> {
