@@ -7,9 +7,9 @@ import { createPortal } from 'react-dom'
 import { MessageCircle, X } from 'lucide-react'
 
 const LINKS = [
-  { key: 'home', label: 'Home' },
-  { key: 'products', label: 'Products' },
-  { key: 'custom', label: 'Custom orders' },
+  { key: 'home', label: 'Home', href: '/' },
+  { key: 'products', label: 'Products', href: '/products' },
+  { key: 'custom', label: 'Custom orders', href: '/custom' },
 ] as const
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
@@ -18,7 +18,6 @@ export function SiteNavigation({ brandName, whatsappURL }: { brandName: string; 
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState('')
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const menuPanelRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -51,17 +50,6 @@ export function SiteNavigation({ brandName, whatsappURL }: { brandName: string; 
       window.removeEventListener('popstate', close)
     }
   }, [])
-
-  useEffect(() => {
-    if (pathname !== '/') return
-    const sections = ['products', 'custom'].map((id) => document.getElementById(id)).filter((node): node is HTMLElement => Boolean(node))
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => { if (entry.isIntersecting) setActiveSection(entry.target.id) }),
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
-  }, [pathname])
 
   useEffect(() => {
     if (!open) return
@@ -124,14 +112,13 @@ export function SiteNavigation({ brandName, whatsappURL }: { brandName: string; 
   }, [open, closeMenu])
 
   const activeKey = pathname === '/'
-    ? activeSection || 'home'
+    ? 'home'
     : pathname.startsWith('/products')
       ? 'products'
       : pathname.startsWith('/custom')
         ? 'custom'
         : ''
 
-  const hrefFor = (key: (typeof LINKS)[number]['key']) => key === 'home' ? '/' : key === 'products' ? '/products' : pathname === '/' ? '#custom' : '/#custom'
 
   const menu = open ? createPortal(
     <div
@@ -154,7 +141,7 @@ export function SiteNavigation({ brandName, whatsappURL }: { brandName: string; 
       </div>
       <nav className="site-menu-links" aria-label="Main navigation">
         {LINKS.map((link, index) => (
-          <Link key={link.key} href={hrefFor(link.key)} aria-current={activeKey === link.key ? 'page' : undefined} onClick={() => closeMenu(false)}>
+          <Link key={link.key} href={link.href} aria-current={activeKey === link.key ? 'page' : undefined} onClick={() => closeMenu(false)}>
             <span className="site-menu-index" aria-hidden="true">0{index + 1}</span>
             <span>{link.label}</span>
             <i aria-hidden="true" />
@@ -177,7 +164,7 @@ export function SiteNavigation({ brandName, whatsappURL }: { brandName: string; 
       <Link href="/" className="site-nav-brand" aria-label={`${brandName} home`}>Cobraa<i>.</i>3D</Link>
       <nav className="site-nav-links" aria-label="Main navigation">
         {LINKS.map((link) => (
-          <Link key={link.key} href={hrefFor(link.key)} aria-current={activeKey === link.key ? 'page' : undefined}>{link.label}</Link>
+          <Link key={link.key} href={link.href} aria-current={activeKey === link.key ? 'page' : undefined}>{link.label}</Link>
         ))}
       </nav>
       <div className="site-nav-actions">

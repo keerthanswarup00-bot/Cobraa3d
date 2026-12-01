@@ -16,6 +16,7 @@ export const redirects: NextConfig['redirects'] = async () => {
 
   return [
     internetExplorerRedirect,
+    { source: '/custom-orders', destination: '/custom', permanent: true },
     {
       source: '/3d-printing-bengaluru-hoskote',
       destination: '/location',
