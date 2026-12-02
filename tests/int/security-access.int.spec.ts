@@ -2,10 +2,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Payload } from 'payload'
 import { Offers } from '@/collections/Offers'
 import { Announcements } from '@/collections/Announcements'
+import { Enquiries } from '@/collections/Enquiries'
 import { EnquiryFiles } from '@/collections/EnquiryFiles'
 import { consumeRateLimit, getClientIP } from '@/lib/rateLimit'
 
 describe('public access controls', () => {
+  it('restricts direct enquiry creation to staff', async () => {
+    const create = Enquiries.access?.create as (args: unknown) => unknown
+    expect(await create({ req: { user: null } })).toBe(false)
+    expect(await create({ req: { user: { role: 'visitor' } } })).toBe(false)
+    expect(await create({ req: { user: { role: 'editor' } } })).toBe(true)
+    expect(await create({ req: { user: { role: 'admin' } } })).toBe(true)
+  })
+
   it('filters inactive and out-of-window promotions from anonymous API reads', async () => {
     for (const collection of [Offers, Announcements]) {
       const access = collection.access?.read

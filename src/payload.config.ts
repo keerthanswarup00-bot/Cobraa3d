@@ -29,19 +29,17 @@ import { getServerSideURL } from './utilities/getURL'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { env, getConnectionString, isPostgres } from './lib/env'
 
-/**
- * The site URL plus the local development hosts. The admin panel and the
- * e2e suite run on 127.0.0.1 with their own port, so those origins have to be
- * allowed before the admin session cookie is accepted.
- */
 const trustedOrigins = [
   env.NEXT_PUBLIC_SITE_URL ? new URL(env.NEXT_PUBLIC_SITE_URL).origin : null,
+  process.env.NEXT_PUBLIC_SERVER_URL ? new URL(process.env.NEXT_PUBLIC_SERVER_URL).origin : null,
   process.env.VERCEL_ENV === 'production' ? 'https://www.cobraa3d.com' : null,
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  process.env.PLAYWRIGHT_PORT ? `http://127.0.0.1:${process.env.PLAYWRIGHT_PORT}` : null,
-  process.env.PLAYWRIGHT_PORT ? `http://localhost:${process.env.PLAYWRIGHT_PORT}` : null,
-].filter((v): v is string => Boolean(v))
+  ...(process.env.NODE_ENV === 'production' ? [] : [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    process.env.PLAYWRIGHT_PORT ? `http://127.0.0.1:${process.env.PLAYWRIGHT_PORT}` : null,
+    process.env.PLAYWRIGHT_PORT ? `http://localhost:${process.env.PLAYWRIGHT_PORT}` : null,
+  ]),
+].filter((value): value is string => Boolean(value))
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -152,7 +150,7 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   jobs: {
     access: { run: ({ req }: { req: PayloadRequest }): boolean => {
-      if (req.user) return true
+      if (req.user?.role === 'admin') return true
       const secret = env.CRON_SECRET
       return Boolean(secret && req.headers.get('authorization') === `Bearer ${secret}`)
     } },
