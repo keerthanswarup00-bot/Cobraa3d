@@ -61,9 +61,10 @@ export function buildProductPreview(input: {
   productTemplate?: string | null
   /** Pass null to hide the price, or omit to derive it from the product. */
   priceLabel?: string | null
+  displayPrice?: ReturnType<typeof getDisplayPrice>
 }): ProductPreviewData | null {
   const { product, slug, siteURL, whatsappNumber, productTemplate } = input
-  const display = getDisplayPrice({
+  const display = input.displayPrice ?? getDisplayPrice({
     id: product.id,
     price: product.price,
     salePrice: product.salePrice,

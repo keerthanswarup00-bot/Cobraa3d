@@ -6,6 +6,8 @@ import config from '@payload-config'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { getServerSideURL } from '@/utilities/getURL'
 import { buildProductPreview } from '@/lib/productPreview'
+import { getStorefrontPrice } from '@/lib/pricing'
+import { getStorefrontOffers } from '@/utilities/getStorefrontOffers'
 import type { Product } from '@/payload-types'
 import { ProductPreviewRoute } from './ProductPreviewRoute'
 
@@ -28,12 +30,13 @@ async function getProductBySlug(slug: string) {
 
 export default async function ProductSheetPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const [product, settings] = await Promise.all([getProductBySlug(slug), getSiteSettings()])
+  const [product, settings, offers] = await Promise.all([getProductBySlug(slug), getSiteSettings(), getStorefrontOffers()])
   if (!product) notFound()
 
   const productSlug = product.slug || slug
   const preview = buildProductPreview({
     product,
+    displayPrice: getStorefrontPrice(product, offers),
     slug: productSlug,
     siteURL: getServerSideURL(),
     whatsappNumber: settings.whatsappNumber,

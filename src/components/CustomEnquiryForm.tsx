@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { customRequestEvent, customRequestFields, customRequestStorageKey, type CustomRequestSelection } from '@/lib/custom-request'
 import { customEnquirySchema } from '@/lib/enquiry-schema'
 import { buildWhatsAppUrl } from '@/lib/shared'
 
@@ -24,14 +25,29 @@ export function CustomEnquiryForm({ whatsappNumber, source, note, messageTemplat
   const update = (field: keyof FormValues, value: string) => setValues((v) => ({ ...v, [field]: value }))
 
   useEffect(() => {
-    const applyNameplate = (detail: { text: string; font: string; colour: string }) => setValues((current) => ({ ...current, message: `Nameplate: ${detail.text}\nFont: ${detail.font}\nColour: ${detail.colour}` }))
-    try {
-      const saved = sessionStorage.getItem('cobraa-nameplate-request')
-      if (saved) { applyNameplate(JSON.parse(saved) as { text: string; font: string; colour: string }); sessionStorage.removeItem('cobraa-nameplate-request') }
-    } catch { sessionStorage.removeItem('cobraa-nameplate-request') }
-    const onNameplate = (event: Event) => { applyNameplate((event as CustomEvent<{ text: string; font: string; colour: string }>).detail); sessionStorage.removeItem('cobraa-nameplate-request') }
-    window.addEventListener('cobraa:nameplate', onNameplate)
-    return () => window.removeEventListener('cobraa:nameplate', onNameplate)
+    const applySelection = (detail: CustomRequestSelection) => {
+      if (!detail?.item || !Number.isInteger(detail.quantity)) return
+      setValues((current) => ({ ...current, ...customRequestFields(detail) }))
+    }
+    const readSelection = () => {
+      try {
+        const saved = sessionStorage.getItem(customRequestStorageKey)
+        if (saved) sessionStorage.removeItem(customRequestStorageKey)
+        return saved
+      } catch {
+        return null
+      }
+    }
+    const saved = readSelection()
+    if (saved) {
+      try { applySelection(JSON.parse(saved) as CustomRequestSelection) } catch { /* Ignore an invalid saved selection. */ }
+    }
+    const onSelection = (event: Event) => {
+      readSelection()
+      applySelection((event as CustomEvent<CustomRequestSelection>).detail)
+    }
+    window.addEventListener(customRequestEvent, onSelection)
+    return () => window.removeEventListener(customRequestEvent, onSelection)
   }, [])
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {

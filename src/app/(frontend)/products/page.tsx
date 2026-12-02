@@ -4,7 +4,8 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { ProductsCatalog, type CatalogCopy, type CatalogProduct, type CatalogSpec } from '@/components/product/ProductsCatalog'
 import type { ConnectProduct } from '@/components/home/ConnectProducts'
-import { getDisplayPrice } from '@/lib/pricing'
+import { getStorefrontPrice } from '@/lib/pricing'
+import { getStorefrontOffers } from '@/utilities/getStorefrontOffers'
 import { buildProductMessage, buildWhatsAppUrl, getVisibleCategories } from '@/lib/shared'
 import { buildProductPreview } from '@/lib/productPreview'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
@@ -73,10 +74,11 @@ const getCatalog = unstable_cache(async () => {
 }, ['public-product-catalog'], { tags: ['site-content'], revalidate: 60 })
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [params, [result, categoryResult], settings] = await Promise.all([
+  const [params, [result, categoryResult], settings, offers] = await Promise.all([
     searchParams,
     getCatalog(),
     getSiteSettings(0),
+    getStorefrontOffers(),
   ])
   const initialFilters = parseCatalogFilters(params)
 
@@ -98,10 +100,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     const material = product.material?.trim() || null
     const materialSlug = material ? slugifyFilterValue(material) : null
     const searchText = normalizeSearch([product.title, product.shortDescription || '', category || '', material || '', ...colours.map((colour) => colour.name), ...tags].join(' '))
-    const display = getDisplayPrice({ id: product.id, price: product.price, salePrice: product.salePrice, priceMode: product.priceMode, currency: product.currency })
+    const display = getStorefrontPrice(product, offers)
     const hasPrice = display.regularPrice != null && product.priceMode === 'show'
     const priceLabel = hasPrice ? display.priceLabel : 'Ask on WhatsApp'
-    const whatsappHref = buildWhatsAppUrl({ number: settings.whatsappNumber, message: buildProductMessage(product, {}, settings) })
+    const whatsappHref = buildWhatsAppUrl({ number: settings.whatsappNumber, message: buildProductMessage({ ...product, price: display.showOffer ? display.offerPrice : product.price }, { baseURL: siteURL }, settings) })
     const preview = buildProductPreview({
       product,
       slug,
@@ -109,6 +111,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       whatsappNumber: settings.whatsappNumber,
       productTemplate: settings.messageTemplates?.product,
       priceLabel,
+      displayPrice: display,
     })
     const knownDimensions = [
       product.heightMm ? `${product.heightMm} mm H` : '',

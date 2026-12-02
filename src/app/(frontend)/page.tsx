@@ -12,7 +12,8 @@ import { ProductLink } from '@/components/product/ProductLink'
 import { buildProductMessage, buildWhatsAppUrl } from '@/lib/shared'
 import { buildProductPreview } from '@/lib/productPreview'
 import { slugifyFilterValue } from '@/lib/catalogFilters'
-import { getDisplayPrice } from '@/lib/pricing'
+import { getStorefrontPrice, type OfferPriceFields } from '@/lib/pricing'
+import { getStorefrontOffers } from '@/utilities/getStorefrontOffers'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { DEFAULT_SHARE_IMAGE_PATH } from '@/lib/siteMeta'
@@ -46,7 +47,7 @@ function visualFor(product: Product): ConnectProduct['visual'] {
   return 'sphere'
 }
 
-function asHomeProduct(product: Product, siteURL: string, productTemplate?: string | null, whatsappNumber?: string | null): ConnectProduct {
+function asHomeProduct(product: Product, siteURL: string, offers: OfferPriceFields[], productTemplate?: string | null, whatsappNumber?: string | null): ConnectProduct {
   const mediaRow = product.images?.find((row) => row.image && typeof row.image === 'object')
   const media = mediaRow?.image && typeof mediaRow.image === 'object' ? mediaRow.image : null
   // Use the 900px derivative instead of the full-resolution upload. The card and
@@ -54,7 +55,7 @@ function asHomeProduct(product: Product, siteURL: string, productTemplate?: stri
   // source to AVIF/WebP instead of pulling the multi-megabyte original.
   const displayMedia = media?.sizes?.medium || media
   const category = typeof product.category === 'object' && product.category ? product.category : null
-  const displayPrice = getDisplayPrice({ id: product.id, price: product.price, salePrice: product.salePrice, priceMode: product.priceMode, currency: product.currency })
+  const displayPrice = getStorefrontPrice(product, offers)
   const messagePrice = displayPrice.showOffer ? displayPrice.offerPrice ?? product.price : product.price
   const message = buildProductMessage({
     title: product.title,
@@ -76,6 +77,7 @@ function asHomeProduct(product: Product, siteURL: string, productTemplate?: stri
     whatsappNumber,
     productTemplate,
     priceLabel: displayPrice.priceLabel,
+    displayPrice,
   }) : null
 
   return {
@@ -115,10 +117,11 @@ export default async function HomePage() {
   const [settings, result] = await Promise.all([
     getSiteSettings(1),
     payload.find({ collection: 'products', where: { and: [{ status: { equals: 'published' } }, { _status: { equals: 'published' } }, { isDemo: { not_equals: true } }] }, sort: 'sortOrder,title', depth: 1, limit: 100 }),
+    getStorefrontOffers(),
   ])
 
   const siteURL = getServerSideURL()
-  const allProducts = (result.docs as Product[]).map((product) => asHomeProduct(product, siteURL, settings.messageTemplates?.product, settings.whatsappNumber))
+  const allProducts = (result.docs as Product[]).map((product) => asHomeProduct(product, siteURL, offers, settings.messageTemplates?.product, settings.whatsappNumber))
   const productsById = new Map(allProducts.map((product) => [product.id, product]))
   const cmsProducts = result.docs as Product[]
   const featuredFromSettings = (settings.hero?.featuredProducts || []).flatMap((entry) => {

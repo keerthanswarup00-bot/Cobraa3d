@@ -21,8 +21,9 @@ type ProductData = {
 }
 type Related = { slug: string; title: string; image?: Photo }
 
-export function ProductDetail({ product, brandName, deliveryLine, whatsappNumber, productTemplate, related = [], siteURL, ctaLabel }: {
+export function ProductDetail({ product, brandName, deliveryLine, whatsappNumber, productTemplate, related = [], siteURL, ctaLabel, resolvedPrice }: {
   brandName: string
+  resolvedPrice?: ReturnType<typeof getDisplayPrice>
   deliveryLine?: string
   product: ProductData; whatsappNumber?: string | null; productTemplate?: string | null
   related?: Related[]; siteURL: string; ctaLabel: string
@@ -38,7 +39,7 @@ export function ProductDetail({ product, brandName, deliveryLine, whatsappNumber
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if (returnToCatalog()) event.preventDefault()
   }
-  const displayPrice = getDisplayPrice({ id: product.slug, price: product.price, salePrice: product.salePrice, priceMode: product.priceMode, currency: product.currency })
+  const displayPrice = resolvedPrice ?? getDisplayPrice({ id: product.slug, price: product.price, salePrice: product.salePrice, priceMode: product.priceMode, currency: product.currency })
   const message = useMemo(() => buildProductMessage({
     ...product, images: product.images.map((image) => ({ alt: image.alt, image: { url: image.url } })),
     badges: product.badges,

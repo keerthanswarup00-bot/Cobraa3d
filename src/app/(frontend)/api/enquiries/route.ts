@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
 import { Buffer } from 'node:buffer'
 import config from '@payload-config'
 import { customEnquirySchema } from '@/lib/enquiry-schema'
@@ -12,10 +12,12 @@ const MAX_FILE_SIZE = 2 * 1024 * 1024
 const MAX_TOTAL_FILE_SIZE = 4 * 1024 * 1024
 
 export async function POST(request: Request) {
+  let payload: Payload | undefined
+  const uploaded: number[] = []
   try {
     const ip = getClientIP(request)
     if (!ip) return NextResponse.json({ error: 'Please use WhatsApp to send your enquiry.' }, { status: 503 })
-    const payload = await getPayload({ config })
+    payload = await getPayload({ config })
     if (await consumeRateLimit(payload, { namespace: 'enquiry', ip, limit: MAX_REQUESTS, windowMs: WINDOW_MS })) {
       return NextResponse.json({ error: 'Please wait a moment before sending another enquiry.' }, { status: 429 })
     }
@@ -42,7 +44,6 @@ export async function POST(request: Request) {
       if (!accepted) return NextResponse.json({ error: 'Attach an image, STL or 3MF file.' }, { status: 400 })
       if (file.size > MAX_FILE_SIZE) return NextResponse.json({ error: 'Each attachment must be 2 MB or smaller.' }, { status: 400 })
     }
-    const uploaded: number[] = []
     for (const file of files) {
       const media = await payload.create({ collection: 'enquiry-files', overrideAccess: true, data: { alt: file.name }, file: {
         data: Buffer.from(await file.arrayBuffer()), name: file.name.replace(/[\\/]/g, '_'), mimetype: file.type || (file.name.toLowerCase().endsWith('.stl') ? 'model/stl' : 'application/vnd.ms-3mfdocument'), size: file.size,
@@ -50,14 +51,23 @@ export async function POST(request: Request) {
       uploaded.push(media.id)
     }
     const input = parsed.data
-    const created = await payload.create({ collection: 'enquiries', overrideAccess: true, data: {
+    const created = await payload.create({ collection: 'enquiries', overrideAccess: true, context: { disableRevalidate: true }, data: {
       type: 'custom', name: input.name, phone: input.phone || undefined, message: input.message,
       quantity: input.quantity === '' ? undefined : input.quantity, occasion: input.occasion || undefined,
       colour: input.colour || undefined, budget: input.budget || undefined, files: uploaded,
       source: input.source, status: 'new',
     } })
+    uploaded.length = 0
     return NextResponse.json({ id: created.id, confirmed: true }, { status: 201 })
   } catch {
+    if (payload) {
+      const client = payload
+      const cleanup = await Promise.allSettled(uploaded.map(async (id) => {
+        await client.delete({ collection: 'enquiry-files', id, overrideAccess: true })
+      }))
+      const failures = cleanup.filter((result) => result.status === 'rejected').length
+      if (failures) client.logger.error({ msg: 'Failed to remove attachments after an unsuccessful enquiry', failures })
+    }
     return NextResponse.json({ error: 'We could not save this enquiry. Please use the WhatsApp option below.' }, { status: 503 })
   }
 }

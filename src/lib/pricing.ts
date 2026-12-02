@@ -28,6 +28,11 @@ export function productMatchesOffer(product: ProductPriceFields, offer: OfferPri
   })
 }
 
+export function getStorefrontPrice(product: ProductPriceFields, offers: OfferPriceFields[], now = new Date()) {
+  const offer = offers.find((candidate) => isActiveWithinWindow(candidate, now) && productMatchesOffer(product, candidate))
+  return getDisplayPrice(product, offer, now)
+}
+
 export function getDisplayPrice(product: ProductPriceFields, activeOffer?: OfferPriceFields | null, now = new Date()) {
   const regularPrice = typeof product.price === 'number' && Number.isFinite(product.price) ? product.price : null
   const offerPrice = typeof product.salePrice === 'number' && Number.isFinite(product.salePrice) ? product.salePrice : null
@@ -36,7 +41,7 @@ export function getDisplayPrice(product: ProductPriceFields, activeOffer?: Offer
 
   const applies = Boolean(
     activeOffer
-    && isActiveWithinWindow(activeOffer as any, now)
+    && isActiveWithinWindow(activeOffer, now)
     && productMatchesOffer(product, activeOffer)
     && regularPrice != null
     && product.priceMode === 'show'

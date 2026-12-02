@@ -8,7 +8,8 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { ConnectTerrain } from '@/components/home/ConnectTerrain'
 import { ProductRender, type ConnectProduct } from '@/components/home/ConnectProducts'
-import { getDisplayPrice } from '@/lib/pricing'
+import { getStorefrontPrice } from '@/lib/pricing'
+import { getStorefrontOffers } from '@/utilities/getStorefrontOffers'
 import { TEMP_PRODUCTS } from '@/lib/tempProducts'
 import type { Product } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -108,7 +109,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     personalisationNotes: product.personalisationNotes, careNotes: product.careNotes, productionNote: product.productionNote,
     badges: product.badges, whatsappMessageOverride: product.whatsappMessageOverride, isDemo: product.isDemo,
   }
-  const displayPrice = getDisplayPrice({ id: product.id, price: product.price, salePrice: product.salePrice, priceMode: product.priceMode, currency: product.currency })
+  const displayPrice = getStorefrontPrice(product, await getStorefrontOffers())
   const availabilityByStatus: Partial<Record<NonNullable<Product['availability']>, string>> = {
     in_stock: 'https://schema.org/InStock',
     out_of_stock: 'https://schema.org/OutOfStock',
@@ -135,7 +136,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   return <>
     {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />}
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, '\\u003c') }} />
-    <ProductDetail product={productData} brandName={settings.brandName} deliveryLine={settings.deliveryLine?.trim()} whatsappNumber={settings.whatsappNumber} productTemplate={settings.messageTemplates?.product} siteURL={siteURL} ctaLabel={settings.productEnquiryCtaLabel || 'Ask on WhatsApp'} related={related} />
+    <ProductDetail product={productData} resolvedPrice={displayPrice} brandName={settings.brandName} deliveryLine={settings.deliveryLine?.trim()} whatsappNumber={settings.whatsappNumber} productTemplate={settings.messageTemplates?.product} siteURL={siteURL} ctaLabel={settings.productEnquiryCtaLabel || 'Ask on WhatsApp'} related={related} />
     {product.faq?.length ? <section className="product-detail-extras" aria-labelledby="product-faq-title"><h2 id="product-faq-title">Frequently asked questions</h2>{product.faq.map((entry, index) => entry.question?.trim() && entry.answer?.trim() ? <details key={`${entry.question}-${index}`}><summary>{entry.question}</summary><p>{entry.answer}</p></details> : null)}</section> : null}
 
   </>
