@@ -80,6 +80,7 @@ export function CustomEnquiryForm({ whatsappNumber, source, note, messageTemplat
         <label className="form-wide">Reference image or STL / 3MF (optional)<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,.stl,.3mf" multiple onChange={(e) => setFiles(Array.from(e.target.files || []))} /><small>Up to 2 files, 2 MB each (4 MB total).</small>{errors.files && <small>{errors.files}</small>}</label>
       </div>
       <p className="form-note">{note || 'We’ll review the idea and confirm feasibility, material and cost with you.'}</p>
+      <p className="form-note"><a href="/privacy" target="_blank" rel="noopener noreferrer"><u>Privacy information</u></a> (opens in a new tab)</p>
       <button className="form-submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send enquiry'}</button>
       {status === 'saved' && <div className="form-status success" role="status"><span className="drawn-check" aria-hidden="true">✓</span><span>Your enquiry was saved. We’ll take a look and follow up.</span>{whatsAppURL && <a href={whatsAppURL} target="_blank" rel="noopener noreferrer">Send this on WhatsApp too</a>}</div>}
       {status === 'failed' && <div className="form-status failure" role="alert"><span>{errorMessage} You can contact us directly instead.</span>{whatsAppURL && <a href={whatsAppURL} target="_blank" rel="noopener noreferrer">Chat on WhatsApp instead</a>}</div>}

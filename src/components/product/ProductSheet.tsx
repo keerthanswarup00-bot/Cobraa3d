@@ -308,7 +308,7 @@ export function ProductSheet({
           </a>
           <a className="ps-order" href={data.whatsappHref} target="_blank" rel="noopener noreferrer">
             <WhatsAppIcon />
-            <span>Place order</span>
+            <span>Ask on WhatsApp</span>
           </a>
         </div>
       </motion.div>

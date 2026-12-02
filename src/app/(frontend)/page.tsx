@@ -201,7 +201,7 @@ export default async function HomePage() {
 
     <section className="home-how" aria-labelledby="home-how-title">
       <div><p className="home-eyebrow">A simple process</p><h2 id="home-how-title">How ordering works</h2></div>
-      <ol><li><b>01</b><span>Choose a product</span></li><li><b>02</b><span>Send your selection on WhatsApp</span></li><li><b>03</b><span>We print and pack your order</span></li><li><b>04</b><span>We ship across India</span></li></ol>
+      <ol><li><b>01</b><span>Choose a product</span></li><li><b>02</b><span>Send your selection on WhatsApp</span></li><li><b>03</b><span>Confirm the total, payment, and delivery with us</span></li></ol>
     </section>
 
     <ProductSection eyebrow="Selected for you" title="Featured products" description="A few pieces from the studio." products={featured} href="/products" viewMore="View all products" />
@@ -219,7 +219,7 @@ export default async function HomePage() {
     <section className="home-info" aria-label="Studio information">
       <div className="home-info-item"><MapPin size={19} aria-hidden="true" /><div><h3>Made in Hoskote</h3><p>We print every piece at our studio in Hoskote, Bengaluru, and ship across India.</p></div></div>
       <div className="home-info-item"><MessageCircle size={19} aria-hidden="true" /><div><h3>Questions or custom ideas?</h3><p>Talk to us directly on WhatsApp.</p></div></div>
-      <div className="home-info-item"><Box size={19} aria-hidden="true" /><div><h3>Shipping and returns</h3><p><Link href="/shipping-and-delivery-policy">Shipping details</Link> · <Link href="/refund-and-cancellation-policy">Returns policy</Link></p></div></div>
+      <div className="home-info-item"><Box size={19} aria-hidden="true" /><div><h3>Shipping and order support</h3><p><Link href="/shipping-and-delivery-policy">Shipping details</Link> · <Link href="/location">Contact the studio</Link></p></div></div>
     </section>
 
     <HomeReviews />
@@ -229,7 +229,7 @@ export default async function HomePage() {
     </section>
 
     <footer className="home-footer">
-      <div className="home-footer-top"><Link href="/" className="home-footer-brand">{brand}</Link><nav aria-label="Footer navigation"><Link href="/products">Products</Link><Link href="/location">About the studio</Link>{settings.mapsUrl && <a href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">Directions</a>}{footerSocialLinks.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}<Link href="/contact">Contact</Link><Link href="/refund-and-cancellation-policy">Refund &amp; Cancellation</Link><Link href="/shipping-and-delivery-policy">Shipping &amp; Delivery</Link><Link href="/product-safety-and-care">Product Safety</Link><Link href="/custom">Custom Orders</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>{whatsAppURL && <a href={whatsAppURL} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowRight size={15} /></a>}</div>
+      <div className="home-footer-top"><Link href="/" className="home-footer-brand">{brand}</Link><nav aria-label="Footer navigation"><Link href="/products">Products</Link><Link href="/location">About the studio</Link>{settings.mapsUrl && <a href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">Directions</a>}{footerSocialLinks.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}<Link href="/contact">Contact</Link><Link href="/shipping-and-delivery-policy">Shipping &amp; Delivery</Link><Link href="/custom">Custom Orders</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>{whatsAppURL && <a href={whatsAppURL} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowRight size={15} /></a>}</div>
       <div className="home-footer-bottom"><span>© {new Date().getFullYear()} {brand}</span><span>Hoskote, Bengaluru</span><Link href="#top">Back to top ↑</Link></div>
       <div className="home-footer-contact">
         {telephone && <a href={`tel:${telephone}`}>{phone}</a>}

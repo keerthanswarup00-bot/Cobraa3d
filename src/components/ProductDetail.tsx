@@ -103,7 +103,7 @@ export function ProductDetail({ product, brandName, deliveryLine, whatsappNumber
         <div className="quantity-row"><span>Quantity</span><div><button aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity((n) => Math.max(1, n - 1))}>−</button><output>{quantity}</output><button aria-label="Increase quantity" disabled={quantity >= 99} onClick={() => setQuantity((n) => Math.min(99, n + 1))}>+</button></div></div>
         {product.personalisable && <button className="customise-link" onClick={() => setKind((v) => v === 'custom' ? 'product' : 'custom')}>{kind === 'custom' ? 'Customisation message selected' : 'Ask about customisation'}</button>}
         {waURL ? <a className="detail-whatsapp" href={waURL} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" />{enquiryLabel}</a> : <button className="detail-whatsapp" disabled>WhatsApp enquiry unavailable</button>}
-        {waURL && <p className="detail-message-preview">Send your selection on WhatsApp to confirm your order.</p>}
+        {waURL && <p className="detail-message-preview">Send your selection on WhatsApp. We’ll confirm the total, payment, and delivery with you.</p>}
         {notice && <p className="detail-notice" role="status">{notice}</p>}
       </div>
     </article>

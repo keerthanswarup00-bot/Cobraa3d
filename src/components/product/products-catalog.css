@@ -281,7 +281,6 @@ body:has(.pc-page) .connect-nav button:focus-visible { outline: 2px solid #fff; 
 .pc-filter-clear-top:disabled { opacity: .35; text-decoration: none; }
 .pc-filter-foot { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px calc(env(safe-area-inset-bottom) + 12px); border-top: 1px solid var(--pc-line); background: #080808; }
 .pc-filter-foot button { flex: 1; min-height: 46px; padding: 0 20px; border: 0; border-radius: 10px; background: #fff; color: #000; font-size: 14px; font-weight: 600; }
-.pc-opt-empty { margin: 0; padding: 2px 0 4px; color: var(--pc-muted); font-size: 13px; }
 
 @media (min-width: 861px) {
   .pc-filter-sheet { right: auto; bottom: auto; top: 50%; left: 50%; width: min(500px, 92vw); height: auto; max-height: min(84vh, 760px); border: 1px solid var(--pc-line); border-radius: 18px; transform: translate(-50%, -50%); animation: none; }

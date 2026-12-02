@@ -259,7 +259,7 @@ test.describe('Frontend', () => {
         await expect(dialog.locator('.ps-gallery')).toHaveCSS('scroll-snap-type', 'x mandatory')
         await expect(dialog.locator('.ps-dots span')).toHaveCount(2)
 
-        const order = dialog.getByRole('link', { name: 'Place order' })
+        const order = dialog.getByRole('link', { name: 'Ask on WhatsApp' })
         await expect(order).toHaveAttribute('href', /^https:\/\/wa\.me\//)
         const enquiry = new URL((await order.getAttribute('href')) || '')
         expect(enquiry.searchParams.get('text') || '').toContain(`${href}?v=`)

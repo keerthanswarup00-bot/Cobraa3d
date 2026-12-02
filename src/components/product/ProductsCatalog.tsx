@@ -143,32 +143,36 @@ function FilterPanel({
         </div>
       </section>
 
-      <section>
-        <h3>Material</h3>
-        <div className="pc-opt-list">
-          {materials.length > 0 ? materials.map((option) => (
-            <label key={option.value} className={`pc-opt${!option.count && !filters.materials.includes(option.value) ? ' is-empty' : ''}`}>
-              <input type="checkbox" checked={filters.materials.includes(option.value)} disabled={!option.count && !filters.materials.includes(option.value)} onChange={() => onToggle('materials', option.value)} />
-              <span>{option.label}</span>
-              <small>{option.count}</small>
-            </label>
-          )) : <p className="pc-opt-empty">No materials listed yet.</p>}
-        </div>
-      </section>
+      {materials.length > 0 && (
+        <section>
+          <h3>Material</h3>
+          <div className="pc-opt-list">
+            {materials.map((option) => (
+              <label key={option.value} className={`pc-opt${!option.count && !filters.materials.includes(option.value) ? ' is-empty' : ''}`}>
+                <input type="checkbox" checked={filters.materials.includes(option.value)} disabled={!option.count && !filters.materials.includes(option.value)} onChange={() => onToggle('materials', option.value)} />
+                <span>{option.label}</span>
+                <small>{option.count}</small>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section>
-        <h3>Colour</h3>
-        <div className="pc-opt-list">
-          {colours.length > 0 ? colours.map((option) => (
-            <label key={option.value} className="pc-opt pc-opt-colour">
-              <input type="checkbox" checked={filters.colours.includes(option.value)} disabled={!option.count && !filters.colours.includes(option.value)} onChange={() => onToggle('colours', option.value)} />
-              <i style={{ background: option.hex || '#d8d4ca' }} aria-hidden="true" />
-              <span>{option.label}</span>
-              <small>{option.count}</small>
-            </label>
-          )) : <p className="pc-opt-empty">No colours listed yet.</p>}
-        </div>
-      </section>
+      {colours.length > 0 && (
+        <section>
+          <h3>Colour</h3>
+          <div className="pc-opt-list">
+            {colours.map((option) => (
+              <label key={option.value} className="pc-opt pc-opt-colour">
+                <input type="checkbox" checked={filters.colours.includes(option.value)} disabled={!option.count && !filters.colours.includes(option.value)} onChange={() => onToggle('colours', option.value)} />
+                <i style={{ background: option.hex || '#d8d4ca' }} aria-hidden="true" />
+                <span>{option.label}</span>
+                <small>{option.count}</small>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
 
       {prices.length > 0 && (
         <section>
@@ -237,11 +241,11 @@ export function ProductsCatalog({ products, categories, copy, calmMode, initialF
     label: category.name,
     count: facets.categories.get(category.slug) || 0,
   }))
-  const materialOptions: FacetOption[] = [...facets.materials.entries()]
-    .map(([value, count]) => ({ value, label: materialLabels.get(value) || value, count }))
+  const materialOptions: FacetOption[] = [...new Set([...facets.materials.keys(), ...filters.materials])]
+    .map((value) => ({ value, label: materialLabels.get(value) || value, count: facets.materials.get(value) || 0 }))
     .sort((a, b) => a.label.localeCompare(b.label))
-  const colourOptions: FacetOption[] = [...facets.colours.entries()]
-    .map(([value, count]) => ({ value, label: colourLabels.get(value)?.label || value, count, hex: colourLabels.get(value)?.hex || null }))
+  const colourOptions: FacetOption[] = [...new Set([...facets.colours.keys(), ...filters.colours])]
+    .map((value) => ({ value, label: colourLabels.get(value)?.label || value, count: facets.colours.get(value) || 0, hex: colourLabels.get(value)?.hex || null }))
     .sort((a, b) => a.label.localeCompare(b.label))
   const priceOptions: FacetOption[] = PRICE_BUCKETS
     .map((bucket) => ({ value: bucket.id, label: bucket.label, count: facets.prices.get(bucket.id) || 0 }))
